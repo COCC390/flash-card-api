@@ -78,5 +78,40 @@ namespace flash_card_api.Controllers
                 Meaning = word.Meaning,
             });
         }
+
+        [HttpPatch("{id:long}")]
+        public async Task<ActionResult<VocabularyResponse>> UpdateWordsById(long id, [FromBody] CreateVocabularyRequest updateRequest)
+        {
+            var word = await _dbContext.Vocabularies.FindAsync(id);
+            if(word == null)
+                return NotFound();
+
+            word.Word = String.IsNullOrEmpty(updateRequest.Word) ? word.Word : updateRequest.Word;
+            word.Meaning = String.IsNullOrEmpty(updateRequest.Meaning) ? word.Meaning : updateRequest.Meaning;
+            _dbContext.Update(word);
+            await _dbContext.SaveChangesAsync();
+
+            var response = new VocabularyResponse
+            {
+                Id = word.Id,
+                Word = word.Word,
+                Meaning = word.Meaning,
+            };
+
+            return Ok(response);
+        }
+
+        [HttpDelete("{id:long}")]
+        public async Task<ActionResult> DeleteWord(long id)
+        {
+            var word = await _dbContext.Vocabularies.FindAsync(id);
+            if (word == null)
+                return NotFound();
+
+            _dbContext.Remove(word);
+            await _dbContext.SaveChangesAsync();
+
+            return Ok();
+        }
     }
 }
